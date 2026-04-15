@@ -9,9 +9,16 @@ if (!DIGIFLAZZ_USERNAME || !DIGIFLAZZ_API_KEY) {
 }
 
 export const getDigiflazzProducts = async () => {
-  if (!DIGIFLAZZ_USERNAME || !DIGIFLAZZ_API_KEY) return [];
+  console.log('--- Digiflazz Debug ---');
+  console.log('Username:', DIGIFLAZZ_USERNAME);
+  
+  if (!DIGIFLAZZ_USERNAME || !DIGIFLAZZ_API_KEY) {
+    console.error('Digiflazz credentials missing');
+    return [];
+  }
   
   const sign = CryptoJS.MD5(DIGIFLAZZ_USERNAME + DIGIFLAZZ_API_KEY + 'pricelist').toString();
+  console.log('Sign:', sign);
   
   try {
     const response = await axios.post('https://api.digiflazz.com/v1/price-list', {
@@ -20,11 +27,28 @@ export const getDigiflazzProducts = async () => {
       sign: sign
     });
     
+    console.log('Digiflazz Response:', JSON.stringify(response.data, null, 2));
+
     if (response.data && Array.isArray(response.data.data)) {
-      // Filter only Games category
-      return response.data.data.filter((p: any) => p.category === 'Games');
+      // Mapping and filtering as requested
+      const products = response.data.data
+        .filter((p: any) => p.category === 'Games')
+        .map((p: any) => ({
+          id: p.buyer_sku_code,
+          name: p.product_name,
+          price: p.price,
+          category: p.category,
+          brand: p.brand,
+          seller_name: p.seller_name
+        }));
+      
+      if (products.length === 0) {
+        console.warn('Produk tidak tersedia (Games category empty)');
+      }
+      return products;
     }
-    console.warn('Digiflazz API response data is not an array:', response.data);
+    
+    console.error('Digiflazz API error or empty data:', response.data);
     return [];
   } catch (error) {
     console.error('Digiflazz Price List Error:', error);

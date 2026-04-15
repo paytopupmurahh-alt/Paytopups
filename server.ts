@@ -52,7 +52,17 @@ async function startServer() {
 
   // 3. Auth: Send OTP
   app.post('/api/send-otp', async (req, res) => {
-    const { phone } = req.body;
+    const { username, password, phone } = req.body;
+    
+    // Admin check
+    const ADMIN_USERNAME = process.env.ADMIN_USERNAME || 'admin';
+    const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
+    
+    if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+      const token = jwt.sign({ phone: 'admin', role: 'admin' }, JWT_SECRET, { expiresIn: '7d' });
+      return res.json({ success: true, isAdmin: true, token });
+    }
+
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
     
     const db = readDB();
@@ -61,7 +71,7 @@ async function startServer() {
     writeDB(db);
     
     const result = await sendOTP(phone, otp);
-    res.json({ success: !!result });
+    res.json({ success: !!result, isAdmin: false });
   });
 
   // 4. Auth: Verify OTP

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { MessageSquare, ShieldCheck, ArrowRight, Loader2, User as UserIcon } from 'lucide-react';
+import { MessageSquare, ShieldCheck, ArrowRight, Loader2, User as UserIcon, Lock, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,9 +10,11 @@ import { motion } from 'motion/react';
 
 export default function Login() {
   const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
-  const [step, setStep] = useState(1); // 1: Phone, 2: OTP
+  const [step, setStep] = useState(1); // 1: Form, 2: OTP
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   
@@ -26,20 +28,35 @@ export default function Login() {
 
   const handleSendOTP = async () => {
     if (!username) return toast.error('Username tidak boleh kosong');
+    if (!password) return toast.error('Kata sandi tidak boleh kosong');
+    if (password.length < 6) return toast.error('Kata sandi minimal 6 karakter');
     if (!phone) return toast.error('Masukkan nomor WhatsApp');
+    if (!/^\d+$/.test(phone)) return toast.error('Nomor WhatsApp harus berupa angka');
     if (phone.length < 10) return toast.error('Nomor WA minimal 10 digit');
 
     setLoading(true);
     try {
-      const res = await axios.post('/api/send-otp', { username, phone });
+      const res = await axios.post('/api/send-otp', { username, password, phone });
       if (res.data.success) {
-        toast.success('OTP telah dikirim ke WhatsApp Anda');
-        setStep(2);
+        if (res.data.isAdmin) {
+          localStorage.setItem('token', res.data.token);
+          localStorage.setItem('username', username);
+          localStorage.setItem('role', 'admin');
+          toast.success('Login Admin berhasil!');
+          navigate('/admin');
+        } else {
+          toast.success('OTP telah dikirim ke WhatsApp Anda');
+          setStep(2);
+        }
       } else {
-        toast.error('Gagal mengirim OTP');
+        toast.error('Gagal mengirim OTP atau kredensial salah');
       }
     } catch (error) {
-      toast.error('Terjadi kesalahan');
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        toast.error('Username atau kata sandi salah');
+      } else {
+        toast.error('Terjadi kesalahan saat login');
+      }
     } finally {
       setLoading(false);
     }
@@ -113,6 +130,28 @@ export default function Login() {
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                     />
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <Label className="text-[10px] font-black uppercase tracking-[2px] text-text-secondary">Kata Sandi</Label>
+                  <div className="relative group/input">
+                    <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-600 to-cyan-500 rounded-2xl blur opacity-0 group-focus-within/input:opacity-20 transition-opacity" />
+                    <Lock className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-text-secondary group-focus-within/input:text-blue-400 transition-colors z-10" />
+                    <Input 
+                      type={showPassword ? 'text' : 'password'}
+                      placeholder="Masukkan kata sandi" 
+                      className="immersive-input pl-14 pr-14 h-16 rounded-2xl border-white/10 bg-black/40 relative z-0"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-blue-400 transition-colors z-10"
+                    >
+                      {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                    </button>
                   </div>
                 </div>
 
