@@ -33,10 +33,10 @@ export default function Product() {
     const fetchProducts = async () => {
       try {
         const res = await axios.get('/api/products');
-        // Flexible matching for Digiflazz products
+        // Flexible matching for Digiflazz products using mapped fields
         const filtered = res.data.filter((p: any) => 
           p.brand.toLowerCase().replace(/\s+/g, '-').includes(category?.toLowerCase() || '') ||
-          p.category.toLowerCase().replace(/\s+/g, '-').includes(category?.toLowerCase() || '')
+          p.name.toLowerCase().replace(/\s+/g, '-').includes(category?.toLowerCase() || '')
         );
         setProducts(filtered.sort((a: any, b: any) => a.price - b.price));
       } catch (error) {
@@ -106,7 +106,7 @@ export default function Product() {
     try {
       const res = await axios.post('/api/create-transaction', {
         phone,
-        sku: selectedProduct.buyer_sku_code,
+        sku: selectedProduct.id,
         customer_no: zoneId ? `${userId}${zoneId}` : userId,
         amount: selectedProduct.price,
         customer_name: nickname || 'Customer'
@@ -184,32 +184,41 @@ export default function Product() {
       <div className="immersive-panel space-y-8 shadow-2xl shadow-blue-500/5">
         <div className="panel-title">Pilih Nominal Top Up</div>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-          {products.map((p) => (
-            <button
-              key={p.buyer_sku_code}
-              onClick={() => setSelectedProduct(p)}
-              className={`relative overflow-hidden p-5 rounded-2xl border-2 transition-all text-left group ${
-                selectedProduct?.buyer_sku_code === p.buyer_sku_code
-                  ? 'bg-blue-600/20 border-blue-500 shadow-[0_0_20px_rgba(59,130,246,0.3)]'
-                  : 'bg-white/5 border-white/5 hover:border-white/20'
-              }`}
-            >
-              <div className="space-y-3 relative z-10">
-                <p className={`text-[10px] font-black uppercase tracking-widest ${selectedProduct?.buyer_sku_code === p.buyer_sku_code ? 'text-blue-300' : 'text-text-secondary'}`}>
-                  {p.category}
-                </p>
-                <h5 className="font-black text-sm text-white leading-tight uppercase tracking-tighter">{p.product_name}</h5>
-                <p className="text-blue-400 font-black text-xs">
-                  Rp {p.price.toLocaleString()}
-                </p>
+          {products.length === 0 ? (
+            <div className="col-span-full py-10 text-center space-y-4">
+              <div className="h-16 w-16 bg-white/5 rounded-full flex items-center justify-center mx-auto">
+                <Gamepad2 className="h-8 w-8 text-text-secondary opacity-20" />
               </div>
-              {selectedProduct?.buyer_sku_code === p.buyer_sku_code && (
-                <div className="absolute top-2 right-2">
-                  <CheckCircle2 className="h-4 w-4 text-blue-400" />
+              <p className="text-sm font-bold text-text-secondary uppercase tracking-widest">Produk tidak tersedia</p>
+            </div>
+          ) : (
+            products.map((p) => (
+              <button
+                key={p.id}
+                onClick={() => setSelectedProduct(p)}
+                className={`relative overflow-hidden p-5 rounded-2xl border-2 transition-all text-left group ${
+                  selectedProduct?.id === p.id
+                    ? 'bg-blue-600/20 border-blue-500 shadow-[0_0_20px_rgba(59,130,246,0.3)]'
+                    : 'bg-white/5 border-white/5 hover:border-white/20'
+                }`}
+              >
+                <div className="space-y-3 relative z-10">
+                  <p className={`text-[10px] font-black uppercase tracking-widest ${selectedProduct?.id === p.id ? 'text-blue-300' : 'text-text-secondary'}`}>
+                    {p.brand}
+                  </p>
+                  <h5 className="font-black text-sm text-white leading-tight uppercase tracking-tighter">{p.name}</h5>
+                  <p className="text-blue-400 font-black text-xs">
+                    Rp {p.price.toLocaleString()}
+                  </p>
                 </div>
-              )}
-            </button>
-          ))}
+                {selectedProduct?.id === p.id && (
+                  <div className="absolute top-2 right-2">
+                    <CheckCircle2 className="h-4 w-4 text-blue-400" />
+                  </div>
+                )}
+              </button>
+            ))
+          )}
         </div>
       </div>
 
