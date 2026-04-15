@@ -11,6 +11,17 @@ const __dirname = path.resolve();
 const DB_PATH = path.join(__dirname, 'data', 'database.json');
 const JWT_SECRET = process.env.JWT_SECRET || 'supersecretkey';
 
+console.log("ENV CHECK:", {
+      DIGIFLAZZ_USERNAME: !!process.env.DIGIFLAZZ_USERNAME,
+        DIGIFLAZZ_API_KEY: !!process.env.DIGIFLAZZ_API_KEY,
+          FONNTE_API_KEY: !!process.env.FONNTE_API_KEY,
+            VIPAYMENT_API_KEY: !!process.env.VIPAYMENT_API_KEY,
+              VIPAYMENT_MERCHANT_ID: !!process.env.VIPAYMENT_MERCHANT_ID,
+                VIPAYMENT_CALLBACK_URL: !!process.env.VIPAYMENT_CALLBACK_URL,
+                  ADMIN_PASSWORD: !!process.env.ADMIN_PASSWORD,
+                    JWT_SECRET: !!process.env.JWT_SECRET,
+});
+
 if (!process.env.JWT_SECRET) {
   console.warn('⚠️ JWT_SECRET is not set. Using default insecure key.');
 }

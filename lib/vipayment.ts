@@ -18,7 +18,7 @@ export const createVIPaymentTransaction = async (amount: number, ref_id: string,
       amount: amount,
       merchant_ref: ref_id,
       customer_name: customer_name,
-      callback_url: process.env.VIPAYMENT_CALLBACK_URL
+      callback_url: process.env.VIPAYMENT_CALLBACK_URL || 'https://paytopups.vercel.app/api/vip-callback'
     });
     return response.data;
   } catch (error) {

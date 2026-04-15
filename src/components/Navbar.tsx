@@ -10,6 +10,7 @@ export default function Navbar() {
   const location = useLocation();
   const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
   const [username, setUsername] = useState<string | null>(localStorage.getItem('username'));
+  const [role, setRole] = useState<string | null>(localStorage.getItem('role'));
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   
@@ -18,6 +19,7 @@ export default function Navbar() {
   useEffect(() => {
     setToken(localStorage.getItem('token'));
     setUsername(localStorage.getItem('username'));
+    setRole(localStorage.getItem('role'));
   }, [location]);
 
   useEffect(() => {
@@ -34,8 +36,10 @@ export default function Navbar() {
     localStorage.removeItem('token');
     localStorage.removeItem('phone');
     localStorage.removeItem('username');
+    localStorage.removeItem('role');
     setToken(null);
     setUsername(null);
+    setRole(null);
     setShowDropdown(false);
     toast.success('Berhasil keluar');
     navigate('/');
@@ -65,11 +69,13 @@ export default function Navbar() {
 
         {/* Right Actions */}
         <div className="flex items-center gap-4">
-          <Link to="/admin" className="hidden sm:block">
-            <Button variant="ghost" size="icon" className="text-text-secondary hover:text-white hover:bg-white/5 rounded-full transition-all">
-              <LayoutDashboard className="h-5 w-5" />
-            </Button>
-          </Link>
+          {role === "admin" && (
+            <Link to="/admin" className="hidden sm:block">
+              <Button variant="ghost" size="icon" className="text-text-secondary hover:text-white hover:bg-white/5 rounded-full transition-all">
+                <LayoutDashboard className="h-5 w-5" />
+              </Button>
+            </Link>
+          )}
           
           {token ? (
             <div className="relative" ref={dropdownRef}>
@@ -109,6 +115,16 @@ export default function Navbar() {
                       <History className="h-4 w-4 text-blue-400" />
                       Riwayat Transaksi
                     </button>
+                    
+                    {role === "admin" && (
+                      <button 
+                        onClick={() => { navigate('/admin'); setShowDropdown(false); }}
+                        className="w-full flex items-center gap-3 px-4 py-3 text-xs font-bold text-text-secondary hover:text-white hover:bg-white/5 rounded-xl transition-all"
+                      >
+                        <LayoutDashboard className="h-4 w-4 text-blue-400" />
+                        Admin Dashboard
+                      </button>
+                    )}
                     
                     <div className="h-[1px] bg-white/5 my-1" />
                     

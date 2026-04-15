@@ -10,6 +10,7 @@ import { motion } from 'motion/react';
 
 export default function Login() {
   const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
   const [step, setStep] = useState(1); // 1: Phone, 2: OTP
@@ -28,6 +29,20 @@ export default function Login() {
     if (!username) return toast.error('Username tidak boleh kosong');
     if (!phone) return toast.error('Masukkan nomor WhatsApp');
     if (phone.length < 10) return toast.error('Nomor WA minimal 10 digit');
+
+    // Check if admin login
+    if (username === "admin") {
+      if (!password) return toast.error('Password admin diperlukan');
+      if (password !== process.env.ADMIN_PASSWORD) return toast.error('Password admin salah');
+      
+      // Admin login success
+      localStorage.setItem("role", "admin");
+      localStorage.setItem("token", "admin-token");
+      localStorage.setItem("username", "admin");
+      toast.success('Login admin berhasil!');
+      navigate('/admin');
+      return;
+    }
 
     setLoading(true);
     try {
@@ -54,6 +69,7 @@ export default function Login() {
         localStorage.setItem('token', res.data.token);
         localStorage.setItem('phone', phone);
         localStorage.setItem('username', username);
+        localStorage.setItem('role', 'user');
         toast.success('Login berhasil!');
         navigate('/');
       } else {
@@ -115,6 +131,23 @@ export default function Login() {
                     />
                   </div>
                 </div>
+
+                {username === "admin" && (
+                  <div className="space-y-4">
+                    <Label className="text-[10px] font-black uppercase tracking-[2px] text-text-secondary">Password Admin</Label>
+                    <div className="relative group/input">
+                      <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-600 to-cyan-500 rounded-2xl blur opacity-0 group-focus-within/input:opacity-20 transition-opacity" />
+                      <ShieldCheck className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-text-secondary group-focus-within/input:text-blue-400 transition-colors z-10" />
+                      <Input 
+                        type="password"
+                        placeholder="Masukkan password admin" 
+                        className="immersive-input pl-14 h-16 rounded-2xl border-white/10 bg-black/40 relative z-0"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                )}
 
                 <div className="space-y-4">
                   <Label className="text-[10px] font-black uppercase tracking-[2px] text-text-secondary">Nomor WhatsApp</Label>
