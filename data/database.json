@@ -1,0 +1,9 @@
+{
+  "transactions": [],
+  "users": [],
+  "settings": {
+    "markup": 1000,
+    "admin_password": "admin123"
+  },
+  "otps": []
+}
